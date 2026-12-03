@@ -1,0 +1,122 @@
+---
+import { copy, type Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<section class="intro" aria-labelledby="intro-title">
+  <div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>
+  <h1 id="intro-title">{t.introFirstLine}<br>{t.introSecondLine}<span class="intro-dot">{t.period}</span></h1>
+  <div class="intro-copy">
+    {t.introParagraphs.map(paragraph => <p>{paragraph}</p>)}
+  </div>
+  <div class="intro-links">
+    <a class="shortcut" href="#work" aria-label={t.work} data-label={t.work}>
+      <span class="glyph glyph-window" aria-hidden="true"></span>
+    </a>
+    <a class="shortcut" href="#notes" aria-label={t.notes} data-label={t.notes}>
+      <span class="glyph glyph-note" aria-hidden="true"></span>
+    </a>
+    <a class="shortcut" href="https://github.com/designagune" target="_blank" rel="noopener" aria-label="GitHub" data-label="GitHub">
+      <span class="glyph glyph-code" aria-hidden="true">&lt;/&gt;</span>
+    </a>
+    <a class="shortcut" href="#about" aria-label={t.about} data-label={t.about}>
+      <span class="glyph glyph-about" aria-hidden="true">i</span>
+    </a>
+    <span class="handwritten" lang="en">Love-hate with JS</span>
+  </div>
+</section>
+
+<style>
+  .intro { padding-top: 65px; word-break: keep-all; }
+  .intro:lang(ja) { word-break: normal; }
+  .mark {
+    position: relative;
+    display: grid;
+    width: 33px;
+    height: 33px;
+    margin: 0 0 26px 2px;
+    place-items: center;
+    transform: rotate(-10deg);
+    color: #d1b9ac;
+    border: 1px solid currentColor;
+    border-radius: 34% 29% 33% 26%;
+  }
+
+  .mark span { position: absolute; width: 5px; height: 5px; transform: rotate(45deg); border: 1px solid currentColor; border-radius: 1px; }
+  .mark span:nth-child(1) { left: 8px; top: 8px; }
+  .mark span:nth-child(2) { right: 8px; top: 8px; }
+  .mark span:nth-child(3) { left: 13px; bottom: 8px; background: currentColor; }
+
+  .intro h1 {
+    font-size: clamp(1.32rem, 2.5vw, 1.52rem);
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -.037em;
+  }
+
+  .intro-dot { color: #dca88c; }
+  .intro-copy { display: grid; gap: 12px; margin-top: 17px; font-size: 1rem; line-height: 1.6; color: var(--muted); }
+  .intro-links { display: flex; align-items: center; gap: 5px; margin-top: 29px; }
+  .shortcut {
+    position: relative;
+    display: grid;
+    width: 35px;
+    height: 36px;
+    flex: none;
+    place-items: center;
+    border: 1px solid #302b2f;
+    border-radius: 11px 10px 12px 10px;
+    background: #1f1a1e;
+    color: #c3b6b7;
+    transition: background 150ms ease, transform 150ms ease, color 150ms ease;
+  }
+
+  .shortcut:nth-child(2n) { transform: rotate(4deg); }
+  .shortcut:nth-child(2n+1) { transform: rotate(-4deg); }
+  .shortcut:hover { transform: translateY(-3px); background: #30252c; color: #f9ded6; }
+
+  .shortcut::after {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 7px);
+    left: 50%;
+    padding: 2px 6px;
+    opacity: 0;
+    transform: translateX(-50%);
+    pointer-events: none;
+    border-radius: 4px;
+    background: #2b2329;
+    color: var(--text);
+    content: attr(data-label);
+    font-size: .75rem;
+    white-space: nowrap;
+  }
+
+  .shortcut:is(:hover, :focus-visible)::after { opacity: 1; }
+  .glyph { position: relative; display: block; width: 14px; height: 14px; border: 1px solid currentColor; border-radius: 2px; }
+  .glyph-window::before, .glyph-note::before, .glyph-note::after { position: absolute; content: ""; }
+  .glyph-window::before { inset: 3px 0 auto; border-top: 1px solid currentColor; }
+  .glyph-note { width: 11px; border-radius: 2px; }
+  .glyph-note::before, .glyph-note::after { inset: 4px 2px auto; border-top: 1px solid currentColor; }
+  .glyph-note::after { top: 7px; right: 3px; }
+  .glyph-code { width: auto; height: auto; border: 0; font: 11px/1 ui-monospace, monospace; }
+  .glyph-about { display: grid; place-items: center; border-radius: 50%; font: 10px/1 Georgia, serif; }
+
+  .handwritten {
+    margin-left: 13px;
+    color: #a18c89;
+    font: italic .93rem/1.2 Georgia, serif;
+    transform: translateY(4px) rotate(-6deg);
+  }
+
+  @media (max-width: 540px) {
+    .intro { padding-top: 41px; }
+  }
+
+  @media (pointer: coarse) {
+    .shortcut { width: 44px; height: 44px; }
+  }
+</style>

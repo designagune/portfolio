@@ -1,0 +1,182 @@
+---
+import { copy, type Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<div class="tile tabs-tile">
+  <button class="tabs-trigger" type="button" aria-expanded="false" aria-controls="tabs-preview">
+    <span class="tabs-mark" aria-hidden="true"></span>
+    <span>Tabs</span>
+  </button>
+  <div class="tabs-preview" id="tabs-preview" lang="en">
+    <div class="tabs-strip" role="group" aria-label="Recently opened">
+      <button class="browser-tab" type="button" aria-pressed="true" aria-controls="tabs-github"><img class="tab-icon" src="/assets/tabs/github.svg" width="13" height="13" alt="">GitHub<span class="tab-close" aria-hidden="true">×</span></button>
+      <button class="browser-tab" type="button" aria-pressed="false" aria-controls="tabs-astro"><img class="tab-icon" src="/assets/tabs/astro.svg" width="13" height="13" alt="">Astro<span class="tab-close" aria-hidden="true">×</span></button>
+      <span class="tab-add" aria-hidden="true">+</span>
+    </div>
+    <div class="tabs-toolbar">
+      <span class="tabs-nav" aria-hidden="true"><span>←</span><span>→</span><span>↻</span></span>
+      <span class="tabs-address"><span class="tabs-site-icon" aria-hidden="true">☷</span><span><span class="tabs-address-host">github.com</span><span class="tabs-address-path">/designagune</span></span></span>
+      <span class="tabs-menu" aria-hidden="true">⋮</span>
+    </div>
+    <div class="tabs-page tabs-page--github" id="tabs-github" data-url="https://github.com/designagune">
+      <div class="tabs-masthead">
+        <span class="tabs-site-brand"><img src="/assets/tabs/github.svg" width="17" height="17" alt="">GitHub</span>
+        <a class="tabs-page-link" href="https://github.com/designagune" target="_blank" rel="noopener">View profile <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="tabs-profile">
+        <img class="tabs-profile-avatar" src="/assets/tabs/designagune.jpg" width="46" height="46" alt="">
+        <div class="tabs-profile-info">
+          <span class="tabs-page-title">Donggun</span>
+          <span class="tabs-profile-handle">@designagune</span>
+        </div>
+        <p class="tabs-profile-bio">Frontend Dev · Open to Work (KR/JP)</p>
+      </div>
+    </div>
+    <div class="tabs-page tabs-page--astro" id="tabs-astro" data-url="https://astro.build/" hidden>
+      <div class="tabs-masthead">
+        <span class="tabs-site-brand"><img src="/assets/tabs/astro.svg" width="19" height="19" alt="">astro</span>
+      </div>
+      <div class="tabs-astro-intro">
+        <span class="tabs-page-title">A web framework for<br>content-driven sites</span>
+        <img src="/assets/tabs/astro.svg" width="46" height="46" alt="">
+      </div>
+      <p class="tabs-astro-note" lang={locale}>{t.astro}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/browser-tabs';
+</script>
+
+<style>
+  .tabs-tile { display: grid; grid-area: tabs; overflow: visible; }
+  .tabs-tile[data-expanded] { z-index: 3; }
+
+  .tabs-trigger {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 5px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: #e3dbd9;
+    font: inherit;
+    font-size: .8rem;
+    line-height: 1.15;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tabs-trigger:focus-visible { outline: 2px solid #a8bcea; outline-offset: 3px; }
+  .tabs-tile[data-expanded] .tabs-trigger:focus-visible { outline: none; }
+  .tabs-trigger:focus-visible + .tabs-preview { border-color: #a8bcea; }
+  .tabs-tile[data-expanded] .tabs-trigger > span { opacity: 0; }
+
+  .tabs-mark {
+    position: relative;
+    display: block;
+    width: 28px;
+    height: 19px;
+    border: 1px solid #77717d;
+    border-radius: 4px;
+    background: #26232a;
+  }
+
+  .tabs-mark::before {
+    position: absolute;
+    inset: 3px 0 auto;
+    height: 3px;
+    border-bottom: 1px solid #77717d;
+    background: linear-gradient(90deg, transparent 3px, #a8bcea 3px 11px, transparent 11px 13px, #625b69 13px 21px, transparent 21px);
+    content: "";
+  }
+
+  .tabs-preview {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    display: grid;
+    width: min(388px, calc(100vw - 36px));
+    overflow: hidden;
+    border: 1px solid #544f5b;
+    border-radius: 13px;
+    background: #29272e;
+    box-shadow: 0 10px 24px #0008;
+    color: #e4e1e8;
+    font: 10px/1.3 system-ui, sans-serif;
+    opacity: 0;
+    visibility: hidden;
+    clip-path: inset(0 0 0 calc(100% - 66px) round 13px);
+    transition: opacity 160ms ease, clip-path 260ms cubic-bezier(.2,.75,.25,1), visibility 260ms;
+  }
+
+  .tabs-tile[data-expanded] .tabs-preview { opacity: 1; visibility: visible; clip-path: inset(0 round 13px); }
+  .tabs-strip { display: flex; align-items: end; min-width: 0; height: 31px; padding: 4px 6px 0; background: #201f24; }
+  .browser-tab { display: flex; flex: 0 1 106px; align-items: center; gap: 6px; min-width: 0; height: 27px; padding: 0 8px; border: 0; border-radius: 7px 7px 0 0; background: transparent; color: #c3bec9; font: inherit; white-space: nowrap; cursor: pointer; }
+  .browser-tab:hover { background: #2a2830; }
+  .browser-tab[aria-pressed="true"] { background: #34323a; color: #f0edf4; }
+  .browser-tab:focus-visible { outline: 1px solid #a8bcea; outline-offset: -2px; }
+  .tab-icon { display: block; flex: 0 0 13px; width: 13px; height: 13px; }
+  .tab-add, .tab-close { color: #bcb7c6; font-size: 13px; }
+  .tab-close { visibility: hidden; margin-left: auto; }
+  .browser-tab[aria-pressed="true"] .tab-close { visibility: visible; }
+  .tab-add { padding: 0 7px 5px; }
+  .tabs-toolbar { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; background: #34323a; }
+  .tabs-nav { display: flex; gap: 8px; color: #dfdbe4; font-size: 13px; line-height: 1; }
+  .tabs-nav span:nth-child(2) { color: #888391; }
+  .tabs-address { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; padding: 4px 7px; border-radius: 20px; background: #222127; white-space: nowrap; }
+  .tabs-address > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .tabs-site-icon { display: grid; flex: 0 0 14px; height: 14px; place-items: center; border-radius: 50%; background: #393642; color: #dbd6e5; }
+  .tabs-address-path { color: #a7a0af; }
+  .tabs-menu { color: #dfdbe4; font-size: 15px; line-height: 1; }
+  .tabs-page { display: grid; grid-template-rows: 36px 99px; border-top: 1px solid #44414b; }
+  .tabs-page[hidden] { display: none; }
+  .tabs-page--github { --tabs-page-divider: #30363d; background: #0d1117; color: #e6edf3; }
+  .tabs-page--astro { --tabs-page-divider: #352646; grid-template-rows: 36px 63px 36px; background: radial-gradient(ellipse at 100% 90%, #3a164e, #171021 65%); color: #f8edf9; }
+  .tabs-masthead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 12px; border-bottom: 1px solid var(--tabs-page-divider); background: #0002; }
+  .tabs-site-brand { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+  .tabs-page-link { padding: 3px 6px; border: 1px solid var(--tabs-page-divider); border-radius: 5px; color: inherit; }
+  .tabs-page-link:hover { text-decoration: underline; }
+  .tabs-page-link:focus-visible { outline-offset: 2px; }
+  .tabs-page-title { display: block; font-size: 18px; font-weight: 650; line-height: 1.15; }
+  .tabs-profile { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 6px 10px; padding-inline: 12px; }
+  .tabs-profile-avatar { display: block; border: 1px solid var(--tabs-page-divider); border-radius: 50%; }
+  .tabs-profile-handle { display: block; margin-top: 2px; color: #9ea8b3; }
+  .tabs-profile-bio { grid-column: 1 / -1; color: #c8d1da; }
+  .tabs-astro-intro { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-inline: 12px 20px; }
+  .tabs-astro-intro img { flex: none; }
+  .tabs-astro-note {
+    align-self: start;
+    justify-self: center;
+    margin-inline: 12px;
+    padding: 6px 10px;
+    border: 1px solid #785c8b;
+    border-radius: 8px;
+    background: #32243d;
+    box-shadow: 0 3px 10px #0d071a95;
+    color: #f9eefb;
+    font-size: 11px;
+    text-align: center;
+    word-break: keep-all;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tabs-page--astro:not([hidden]) .tabs-astro-note { animation: tabs-astro-note-in 180ms ease-out; }
+    @keyframes tabs-astro-note-in {
+      from { opacity: 0; transform: translateY(5px); }
+    }
+  }
+
+  @media (max-width: 540px) {
+    .tabs-trigger { padding-inline: 8px; }
+  }
+</style>

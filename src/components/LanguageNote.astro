@@ -1,0 +1,88 @@
+---
+import { copy, locales, type Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const labels = { ko: '한국어', ja: '日本語' };
+---
+
+<div class="language-note" role="group" aria-label={copy[locale].language}>
+  {locales.map((code) => (
+    <a href={`/${code}/`} hreflang={code} lang={code} data-locale={code} aria-current={code === locale ? 'page' : undefined}>
+      {labels[code]}
+    </a>
+  ))}
+</div>
+
+<script>
+  import { locales } from '../i18n';
+
+  const preference = 'portfolio_locale';
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.language-note [data-locale]')) {
+    link.addEventListener('click', () => {
+      document.cookie = `${preference}=${link.dataset.locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      const url = new URL(link.href);
+      url.search = location.search;
+      link.href = url.href;
+    });
+  }
+
+  if (location.pathname === '/') {
+    const saved = document.cookie.match(/(?:^|;\s*)portfolio_locale=(ko|ja)(?:;|$)/)?.[1];
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const detected = timezone === 'Asia/Tokyo' ? 'ja' : timezone === 'Asia/Seoul' ? 'ko' : undefined;
+    const browser = navigator.languages
+      .map(language => language.toLowerCase().split('-')[0])
+      .find(language => locales.some(locale => locale === language));
+    const locale = saved ?? detected ?? browser;
+    if (locale === 'ja' || saved === 'ko') {
+      location.replace(`/${locale}/${location.search}${location.hash}`);
+    }
+  }
+</script>
+
+<style>
+  .language-note {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    padding: 4px 5px;
+    border: 1px solid #cfb686;
+    border-radius: 3px 3px 8px 3px;
+    background: #e5cea4;
+    box-shadow: 1px 4px 0 #251e15;
+    color: #3d3025;
+    font-size: .69rem;
+    line-height: 1;
+    white-space: nowrap;
+    transform: rotate(4deg);
+  }
+
+  .language-note::before {
+    position: absolute;
+    top: -4px;
+    left: 36%;
+    width: 28%;
+    height: 7px;
+    background: #eae0c58a;
+    content: "";
+    pointer-events: none;
+    transform: rotate(-7deg);
+  }
+
+  a {
+    display: grid;
+    min-height: 24px;
+    align-items: center;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+
+  a:hover { background: #f6e3bf; }
+  a[aria-current] { background: #463623; color: #fff3d9; }
+  a:focus-visible { outline-color: #58351d; outline-offset: 1px; }
+
+  @media (pointer: coarse) {
+    a { min-height: 34px; }
+  }
+</style>

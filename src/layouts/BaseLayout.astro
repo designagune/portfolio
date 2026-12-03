@@ -1,0 +1,26 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/global.css';
+import { copy, type Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="description" content="A local study of a small, personal portfolio homepage.">
+    <title>채동건 · Portfolio</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{copy[locale].skip}</a>
+    <SiteHeader locale={locale} />
+    <main class="column" id="main">
+      <slot />
+    </main>
+  </body>
+</html>

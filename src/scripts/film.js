@@ -68,7 +68,7 @@
   const atlasCellWidth = 256;
   const atlasCellHeight = 144;
   const atlas = new Image();
-  atlas.src = 'assets/film-atlas.webp';
+  atlas.src = '/assets/film-atlas.webp';
   let atlasReady = false;
 
   let scene;
