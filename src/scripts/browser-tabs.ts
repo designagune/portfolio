@@ -31,11 +31,22 @@ tabsTrigger.addEventListener('click', () => {
 for (const tab of browserTabs) {
   tab.addEventListener('click', () => selectBrowserTab(tab));
 }
-tabsTile.addEventListener('focusout', event => {
-  if (event.relatedTarget instanceof Node && !tabsTile.contains(event.relatedTarget)) showTabs(false);
+let pointerInsideTabs = false;
+
+tabsTile.addEventListener('focusout', ({ relatedTarget }) => {
+  // A click inside the preview can clear focus without focusing the clicked control.
+  if (relatedTarget === null && pointerInsideTabs) return;
+  if (!(relatedTarget instanceof Node) || !tabsTile.contains(relatedTarget)) showTabs(false);
 });
-document.addEventListener('pointerdown', event => {
-  if (event.target instanceof Node && !tabsTile.contains(event.target)) showTabs(false);
+document.addEventListener('pointerdown', ({ target }) => {
+  pointerInsideTabs = target instanceof Node && tabsTile.contains(target);
+  if (!pointerInsideTabs) showTabs(false);
+});
+document.addEventListener('pointerup', () => { pointerInsideTabs = false; });
+document.addEventListener('pointercancel', () => { pointerInsideTabs = false; });
+window.addEventListener('blur', () => {
+  pointerInsideTabs = false;
+  showTabs(false);
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !tabsTile.hasAttribute('data-expanded')) return;

@@ -1,0 +1,27 @@
+---
+import type { Locale } from '../i18n';
+
+interface Props {
+  start: string;
+  end?: string;
+  locale: Locale;
+}
+
+const { start, end, locale } = Astro.props;
+const formatDate = (date: string) => date.replace('-', '.');
+---
+
+<time datetime={start}>{formatDate(start)}</time>{end && (
+  <><span class="range-text">{locale === 'ko' ? '부터 ' : 'から'}</span><span aria-hidden="true"> – </span><time datetime={end}>{formatDate(end)}</time><span class="range-text">{locale === 'ko' ? '까지' : 'まで'}</span></>
+)}
+
+<style>
+  .range-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

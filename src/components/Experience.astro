@@ -1,5 +1,6 @@
 ---
 import ExperienceDetails from './ExperienceDetails.astro';
+import CareerPeriod from './CareerPeriod.astro';
 import CareerProjects from './CareerProjects.astro';
 import { experience } from '../content/experience';
 import type { Locale } from '../i18n';
@@ -7,7 +8,6 @@ import type { Locale } from '../i18n';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 
-const formatDate = (date: string) => date.replace('-', '.');
 ---
 
 <section class="experience" id="work" aria-labelledby="work-title">
@@ -22,7 +22,7 @@ const formatDate = (date: string) => date.replace('-', '.');
         <div class="company-meta">
           <p class="company-role" lang="en">{company.role}</p>
           <p class="company-period">
-            <time datetime={company.period[0]}>{formatDate(company.period[0])}</time><span aria-hidden="true"> – </span><time datetime={company.period[1]}>{formatDate(company.period[1])}</time>
+            <CareerPeriod locale={locale} start={company.period[0]} end={company.period[1]} />
             <span class="company-duration">· {company.duration[locale]}</span>
           </p>
         </div>

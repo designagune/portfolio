@@ -1,5 +1,6 @@
 ---
 import ExperienceDetails from './ExperienceDetails.astro';
+import CareerPeriod from './CareerPeriod.astro';
 import type { Project } from '../content/experience';
 import type { Locale } from '../i18n';
 
@@ -11,7 +12,6 @@ interface Props {
 
 const { locale, projects, headingLevel } = Astro.props;
 const Heading = headingLevel === 3 ? 'h3' : 'h4';
-const formatDate = (date: string) => date.replace('-', '.');
 ---
 
 <div class="projects">
@@ -21,10 +21,7 @@ const formatDate = (date: string) => date.replace('-', '.');
         <Heading class="project-title" id={project.id}>{project.title[locale]}</Heading>
         {project.period && (
           <p class="project-period">
-            <time datetime={project.period[0]}>{formatDate(project.period[0])}</time>
-            {project.period[1] && (
-              <><span aria-hidden="true"> – </span><time datetime={project.period[1]}>{formatDate(project.period[1])}</time></>
-            )}
+            <CareerPeriod locale={locale} start={project.period[0]} end={project.period[1]} />
           </p>
         )}
       </header>
