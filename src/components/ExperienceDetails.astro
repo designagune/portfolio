@@ -1,0 +1,94 @@
+---
+import type { Contribution } from '../content/experience';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  details: readonly Contribution[];
+  stack: readonly string[];
+}
+const { locale, details, stack } = Astro.props;
+---
+
+<details class="implementation">
+  <summary>{locale === 'ko' ? '구현 상세' : '実装の詳細'}</summary>
+  <div class="implementation-body">
+    {details.map(detail => (
+      <div class="implementation-group">
+        <p class="implementation-title">{detail.title[locale]}</p>
+        <ul>
+          {detail.points[locale].map(point => <li>{point}</li>)}
+        </ul>
+      </div>
+    ))}
+    <ul class="implementation-stack" aria-label={locale === 'ko' ? '사용 기술' : '使用技術'}>
+      {stack.map(technology => <li lang="en">{technology}</li>)}
+    </ul>
+  </div>
+</details>
+
+<style>
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    min-height: 36px;
+    border-radius: 4px;
+    color: var(--accent);
+    cursor: pointer;
+    list-style: none;
+    font-size: .76rem;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::before {
+    width: 5px;
+    height: 5px;
+    margin-inline: 2px 1px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    content: "";
+    transform: rotate(-45deg);
+    transition: transform 150ms ease;
+  }
+
+  details[open] summary::before { transform: translateY(-1px) rotate(45deg); }
+  summary:hover { color: var(--text); }
+
+  .implementation-body {
+    display: grid;
+    gap: 13px;
+    margin-block: 2px 12px;
+    padding: 11px 0 0 12px;
+    border-block-start: 1px solid var(--edge);
+    color: var(--muted);
+    font-size: .81rem;
+    line-height: 1.6;
+  }
+
+  .implementation-title { margin-bottom: 3px; color: var(--text); font-weight: 600; }
+  .implementation-group ul { display: grid; gap: 3px; padding-inline-start: 1.15em; }
+
+  .implementation-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 0;
+    list-style: none;
+    font-size: .71rem;
+  }
+
+  .implementation-stack li {
+    padding: 2px 7px;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    background: var(--surface-raised);
+    color: var(--icon);
+  }
+
+  @media (pointer: coarse) {
+    summary { min-height: 44px; }
+  }
+</style>

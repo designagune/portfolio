@@ -1,12 +1,22 @@
 :root {
   color-scheme: dark;
-  --bg: #080808;
-  --text: #efeae5;
-  --muted: #aaa2a0;
-  --edge: #2e292d;
+  --bg: #0b0b0b;
+  --text: #ededed;
+  --muted: #ababab;
+  --surface: #181818;
+  --surface-raised: #222222;
+  --surface-hover: #2c2c2c;
+  --edge: #303030;
+  --edge-strong: #535353;
+  --accent: #a8b9d8;
+  --accent-surface: #263447;
+  --icon: #d5d5d5;
   --column: 616px;
+  --header-height: 52px;
+  --header-fade: 132px;
+  --header-layer: 10;
   font-family: "Avenir Next", Avenir, system-ui, sans-serif;
-  scroll-padding-top: 24px;
+  scroll-padding-top: calc(var(--header-fade) + 8px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -16,19 +26,19 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 a { color: inherit; text-decoration: none; }
 
 a:focus-visible, summary:focus-visible {
-  outline: 2px solid #e8bb9e;
+  outline: 2px solid var(--accent);
   outline-offset: 5px;
   border-radius: 4px;
 }
 
 .skip-link {
-  position: absolute;
-  z-index: 4;
+  position: fixed;
+  z-index: calc(var(--header-layer) + 1);
   top: 10px;
   left: 12px;
   padding: .5rem .75rem;
   transform: translateY(-200%);
-  background: #30282b;
+  background: var(--surface-raised);
 }
 
 .skip-link:focus { transform: translateY(0); }
@@ -42,19 +52,15 @@ a:focus-visible, summary:focus-visible {
   border: 1px solid var(--edge);
   border-radius: 15px;
   isolation: isolate;
-  background: #191619;
+  background: var(--surface);
 }
 
-a.tile { transition: border-color 180ms ease, background-color 180ms ease; }
-a.tile:hover { border-color: #605158; background-color: #201a1f; }
-.tile-title, .tile-detail { display: block; }
-.tile-title { font-size: .91rem; line-height: 1.25; }
-.tile-detail { color: var(--muted); font-size: .75rem; line-height: 1.4; }
 
-.footer { margin-top: 53px; padding-bottom: 40px; color: var(--muted); font-size: .82rem; }
+.footer { margin-top: 53px; padding-bottom: 66px; color: var(--muted); font-size: .82rem; }
 .footer a { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 540px) {
+  :root { --header-height: 48px; --header-fade: 110px; }
   .column { width: calc(100% - 36px); }
 }
 

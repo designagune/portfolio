@@ -1,5 +1,7 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
+import LanguageNote from '../components/LanguageNote.astro';
+import 'lenis/dist/lenis.css';
 import '../styles/global.css';
 import { copy, type Locale } from '../i18n';
 
@@ -22,5 +24,17 @@ const { locale } = Astro.props;
     <main class="column" id="main">
       <slot />
     </main>
+    <LanguageNote locale={locale} />
+    <script>
+      import Lenis from 'lenis';
+
+      new Lenis({
+        autoRaf: true,
+        lerp: 0.24,
+        wheelMultiplier: 1.12,
+        respectReducedMotion: true,
+        stopInertiaOnNavigate: true,
+      });
+    </script>
   </body>
 </html>

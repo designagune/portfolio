@@ -1,0 +1,80 @@
+---
+import ExperienceDetails from './ExperienceDetails.astro';
+import CareerPeriod from './CareerPeriod.astro';
+import CareerProjects from './CareerProjects.astro';
+import { experience } from '../content/experience';
+import type { Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+---
+
+<section class="experience" id="work" aria-labelledby="work-title">
+  <h2 id="work-title" lang="en">Experience</h2>
+  {experience.map(company => (
+    <article class="company" aria-labelledby={company.id}>
+      <header class="company-header">
+        <div>
+          <h3 id={company.id} lang="ko">{company.name}</h3>
+          <div class="company-english" lang="en">{company.englishName}</div>
+        </div>
+        <div class="company-meta">
+          <p class="company-role" lang="en">{company.role}</p>
+          <p class="company-period">
+            <CareerPeriod locale={locale} start={company.period[0]} end={company.period[1]} />
+            <span class="company-duration">· {company.duration[locale]}</span>
+          </p>
+        </div>
+      </header>
+
+      <div class="company-summary">
+        {company.summary[locale].map(paragraph => <p>{paragraph}</p>)}
+      </div>
+
+      {company.projects && <CareerProjects locale={locale} projects={company.projects} headingLevel={4} />}
+
+      {company.details && company.stack && <ExperienceDetails locale={locale} details={company.details} stack={company.stack} />}
+    </article>
+  ))}
+</section>
+
+<style>
+  .experience { margin-top: 62px; }
+  .experience h2 { margin-block-end: 16px; font-size: 1.15rem; font-weight: 600; letter-spacing: -.02em; }
+
+  .company {
+    padding-block-start: 19px;
+    border-block-start: 1px solid var(--edge-strong);
+  }
+
+  .company + .company { margin-block-start: 35px; }
+
+  .company-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+  }
+
+  .company-header h3 { margin: 0; font-size: 1.18rem; line-height: 1.25; font-weight: 650; letter-spacing: -.025em; }
+  .company-english { margin-top: 4px; color: var(--muted); font-size: .78rem; }
+  .company-meta { text-align: end; }
+  .company-role { font-size: .83rem; font-weight: 550; }
+  .company-period {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: .72rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .company-duration { margin-inline-start: 2px; }
+  .company-summary { display: grid; gap: 5px; margin-block: 14px 17px; color: var(--muted); font-size: .86rem; line-height: 1.6; }
+
+  @media (max-width: 540px) {
+    .experience { margin-top: 48px; }
+    .company-meta { text-align: start; }
+  }
+</style>

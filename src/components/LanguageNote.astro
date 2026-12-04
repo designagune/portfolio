@@ -43,46 +43,41 @@ const labels = { ko: '한국어', ja: '日本語' };
 
 <style>
   .language-note {
-    position: relative;
+    position: fixed;
+    inset-inline-end: max(14px, env(safe-area-inset-right));
+    inset-block-end: max(14px, env(safe-area-inset-bottom));
+    z-index: calc(var(--header-layer) + 1);
     display: flex;
-    gap: 2px;
-    padding: 4px 5px;
-    border: 1px solid #cfb686;
-    border-radius: 3px 3px 8px 3px;
-    background: #e5cea4;
-    box-shadow: 1px 4px 0 #251e15;
-    color: #3d3025;
-    font-size: .69rem;
-    line-height: 1;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 8px;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    background: var(--surface-raised);
+    color: var(--muted);
+    font-size: .74rem;
+    line-height: 1.2;
     white-space: nowrap;
-    transform: rotate(4deg);
-  }
-
-  .language-note::before {
-    position: absolute;
-    top: -4px;
-    left: 36%;
-    width: 28%;
-    height: 7px;
-    background: #eae0c58a;
-    content: "";
-    pointer-events: none;
-    transform: rotate(-7deg);
   }
 
   a {
     display: grid;
-    min-height: 24px;
-    align-items: center;
-    padding: 0 5px;
-    border-radius: 3px;
+    min-height: 30px;
+    padding-inline: 2px;
+    place-items: center;
   }
 
-  a:hover { background: #f6e3bf; }
-  a[aria-current] { background: #463623; color: #fff3d9; }
-  a:focus-visible { outline-color: #58351d; outline-offset: 1px; }
+  a:hover, a[aria-current] { color: var(--text); }
+
+  a[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 4px;
+  }
+
+  a:focus-visible { outline-offset: 1px; }
 
   @media (pointer: coarse) {
-    a { min-height: 34px; }
+    a { min-width: 44px; min-height: 44px; }
   }
 </style>

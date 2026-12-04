@@ -2,7 +2,6 @@
 import WorkFilm from './WorkFilm.astro';
 import Companions from './Companions.astro';
 import BrowserTabs from './BrowserTabs.astro';
-import SketchLog from './SketchLog.astro';
 import { copy, type Locale } from '../i18n';
 
 interface Props { locale: Locale }
@@ -13,15 +12,14 @@ const { locale } = Astro.props;
   <WorkFilm locale={locale} />
   <Companions locale={locale} />
   <BrowserTabs locale={locale} />
-  <SketchLog locale={locale} />
 </section>
 
 <style>
   .desk {
     display: grid;
     grid-template-columns: minmax(0, 1.13fr) minmax(0, 1.28fr) minmax(0, .48fr);
-    grid-template-rows: 116px 67px auto;
-    grid-template-areas: ". . ." ". companions tabs" "log log log";
+    grid-template-rows: 116px 67px;
+    grid-template-areas: ". . ." ". companions tabs";
     gap: 8px;
     margin-top: 49px;
   }
@@ -32,6 +30,6 @@ const { locale } = Astro.props;
   }
 
   @media (max-width: 540px) {
-    .desk { margin-top: 38px; grid-template-columns: minmax(0, 1fr) minmax(4.25rem, .36fr); grid-template-rows: 162px auto auto; grid-template-areas: ". ." "companions tabs" "log log"; }
+    .desk { margin-top: 38px; grid-template-columns: minmax(0, 1fr) minmax(4.25rem, .36fr); grid-template-rows: 162px auto; grid-template-areas: ". ." "companions tabs"; }
   }
 </style>

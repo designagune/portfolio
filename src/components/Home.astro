@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Intro from './Intro.astro';
 import Desk from './Desk.astro';
-import SampleEntries from './SampleEntries.astro';
+import Experience from './Experience.astro';
+import PortfolioSections from './PortfolioSections.astro';
 import { copy, type Locale } from '../i18n';
 
 interface Props { locale: Locale }
@@ -13,7 +14,8 @@ const t = copy[locale];
 <BaseLayout locale={locale}>
   <Intro locale={locale} />
   <Desk locale={locale} />
-  <SampleEntries locale={locale} />
+  <Experience locale={locale} />
+  <PortfolioSections locale={locale} />
   <footer id="about" class="footer">
     <p>{t.sample} <a href="https://jestsee.com/" target="_blank" rel="noopener">Jesica Wang</a></p>
   </footer>

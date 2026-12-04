@@ -7,6 +7,10 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   if (!context) return;
 
+  const theme = getComputedStyle(tile);
+  const filmBackground = theme.getPropertyValue('--surface').trim();
+  const filmBorder = theme.getPropertyValue('--edge').trim();
+
   const surface = document.createElement('canvas');
   const gl = surface.getContext('webgl', {
     alpha: true,
@@ -74,6 +78,7 @@
   let scene;
   let outline;
   let titleShade;
+  let edgeFades = [];
   let width = 0;
   let height = 0;
   let ratio = 1;
@@ -136,13 +141,13 @@
       float holeY = abs(edge - .068);
       if (length(vec2(max(holeX - .16, 0.0) * .145, max(holeY - .014, 0.0))) < .010) {
         if (!uSolidHoles) discard;
-        gl_FragColor = vec4(.075, .068, .068, 1.0);
+        gl_FragColor = vec4(vec3(.075), 1.0);
         return;
       }
 
-      vec3 color = vec3(.139, .131, .129);
-      if (edge < .016) color = vec3(.37, .34, .32);
-      else if (edge < .025) color = vec3(.22, .20, .19);
+      vec3 color = vec3(.139);
+      if (edge < .016) color = vec3(.35);
+      else if (edge < .025) color = vec3(.21);
 
       float aperture = uFilmLayout.x;
       if (across > .13 && across < .87 && abs(along - .5) < aperture) {
@@ -371,6 +376,13 @@
     };
   }
 
+  function fadeAtEdge(x, y, fadeWidth, fadeHeight, outerPoint, innerPoint) {
+    const gradient = context.createLinearGradient(...outerPoint, ...innerPoint);
+    gradient.addColorStop(0, filmBackground);
+    gradient.addColorStop(1, 'transparent');
+    return { x, y, fadeWidth, fadeHeight, gradient };
+  }
+
   function render() {
     if (!outline) return;
     const coverage = overlayProgress * overlayOpacity;
@@ -382,7 +394,7 @@
     context.clearRect(0, 0, width, height);
     context.save();
     context.clip(outline);
-    context.fillStyle = '#181616';
+    context.fillStyle = filmBackground;
     context.fillRect(0, 0, width, height);
 
     if (scene) {
@@ -403,12 +415,17 @@
         context.drawImage(atlas, column * atlasCellWidth, row * atlasCellHeight, atlasCellWidth, atlasCellHeight, x, 65, panelWidth, panelHeight);
       }
     }
+    context.globalAlpha = 1;
+    for (const { x, y, fadeWidth, fadeHeight, gradient } of edgeFades) {
+      context.fillStyle = gradient;
+      context.fillRect(x, y, fadeWidth, fadeHeight);
+    }
     context.fillStyle = titleShade;
     context.globalAlpha = 1 - coverage;
     context.fillRect(0, 0, 188, 53);
     context.restore();
 
-    context.strokeStyle = '#373030';
+    context.strokeStyle = filmBorder;
     context.lineWidth = 1;
     context.stroke(outline);
   }
@@ -427,10 +444,20 @@
     canvas.height = Math.ceil(height * ratio);
     outline = outlineFor(companion.left - box.left - gap, companion.top - box.top - gap, notch);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const sideFade = Math.min(width * .1, 56);
+    const topFade = Math.min(height * .12, 22);
+    const bottomFade = Math.min(height * .16, 28);
+    edgeFades = [
+      fadeAtEdge(0, 0, sideFade, height, [0, 0], [sideFade, 0]),
+      fadeAtEdge(width - sideFade, 0, sideFade, height, [width, 0], [width - sideFade, 0]),
+      fadeAtEdge(0, 0, width, topFade, [0, 0], [0, topFade]),
+      fadeAtEdge(0, height - bottomFade, width, bottomFade, [0, height], [0, height - bottomFade]),
+    ];
+
     titleShade = context.createLinearGradient(0, 0, 188, 53);
-    titleShade.addColorStop(0, '#181616');
-    titleShade.addColorStop(.56, '#181616c2');
-    titleShade.addColorStop(1, '#18161600');
+    titleShade.addColorStop(0, filmBackground);
+    titleShade.addColorStop(.42, filmBackground);
+    titleShade.addColorStop(1, 'transparent');
     scene?.resize(notch, notch ? companion.top - box.top - gap : height);
     render();
   }
