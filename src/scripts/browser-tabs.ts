@@ -1,5 +1,6 @@
 const tabsTile = document.querySelector<HTMLElement>('.tabs-tile')!;
 const tabsTrigger = tabsTile.querySelector<HTMLButtonElement>('.tabs-trigger')!;
+const tabsPreview = tabsTile.querySelector<HTMLElement>('#tabs-preview')!;
 const browserTabs = tabsTile.querySelectorAll<HTMLButtonElement>('.browser-tab');
 const tabsAddressHost = tabsTile.querySelector<HTMLElement>('.tabs-address-host')!;
 const tabsAddressPath = tabsTile.querySelector<HTMLElement>('.tabs-address-path')!;
@@ -22,6 +23,7 @@ function selectBrowserTab(selected: HTMLButtonElement) {
 function showTabs(expanded: boolean) {
   if (expanded && !tabsTile.hasAttribute('data-expanded')) selectBrowserTab(browserTabs[0]);
   tabsTile.toggleAttribute('data-expanded', expanded);
+  tabsPreview.inert = !expanded;
   tabsTrigger.setAttribute('aria-expanded', String(expanded));
 }
 
@@ -31,21 +33,20 @@ tabsTrigger.addEventListener('click', () => {
 for (const tab of browserTabs) {
   tab.addEventListener('click', () => selectBrowserTab(tab));
 }
-let pointerInsideTabs = false;
+let pressingInsideTabs = false;
 
+// WebKit dispatches the mouse sequence after pointerup when handling a tap.
+tabsTile.addEventListener('mousedown', () => { pressingInsideTabs = true; });
+document.addEventListener('mouseup', () => { pressingInsideTabs = false; });
 tabsTile.addEventListener('focusout', ({ relatedTarget }) => {
-  // A click inside the preview can clear focus without focusing the clicked control.
-  if (relatedTarget === null && pointerInsideTabs) return;
+  if (relatedTarget === null && pressingInsideTabs) return;
   if (!(relatedTarget instanceof Node) || !tabsTile.contains(relatedTarget)) showTabs(false);
 });
 document.addEventListener('pointerdown', ({ target }) => {
-  pointerInsideTabs = target instanceof Node && tabsTile.contains(target);
-  if (!pointerInsideTabs) showTabs(false);
+  if (target instanceof Node && !tabsTile.contains(target)) showTabs(false);
 });
-document.addEventListener('pointerup', () => { pointerInsideTabs = false; });
-document.addEventListener('pointercancel', () => { pointerInsideTabs = false; });
 window.addEventListener('blur', () => {
-  pointerInsideTabs = false;
+  pressingInsideTabs = false;
   showTabs(false);
 });
 document.addEventListener('keydown', event => {
