@@ -1,0 +1,76 @@
+---
+import ExperienceDetails from './ExperienceDetails.astro';
+import type { Project } from '../content/experience';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  projects: readonly Project[];
+  headingLevel: 3 | 4;
+}
+
+const { locale, projects, headingLevel } = Astro.props;
+const Heading = headingLevel === 3 ? 'h3' : 'h4';
+const formatDate = (date: string) => date.replace('-', '.');
+---
+
+<div class="projects">
+  {projects.map(project => (
+    <article class="project" aria-labelledby={project.id}>
+      <header class="project-header">
+        <Heading class="project-title" id={project.id}>{project.title[locale]}</Heading>
+        {project.period && (
+          <p class="project-period">
+            <time datetime={project.period[0]}>{formatDate(project.period[0])}</time>
+            {project.period[1] && (
+              <><span aria-hidden="true"> – </span><time datetime={project.period[1]}>{formatDate(project.period[1])}</time></>
+            )}
+          </p>
+        )}
+      </header>
+      <p class="project-summary">{project.summary[locale]}</p>
+      <ul class="project-highlights">
+        {project.highlights[locale].map(highlight => <li>{highlight}</li>)}
+      </ul>
+      <ExperienceDetails locale={locale} details={project.details} stack={project.stack} />
+    </article>
+  ))}
+</div>
+
+<style>
+  .project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+  }
+
+  .project-period {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: .72rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .projects { border: 1px solid var(--edge); border-radius: 13px; background: var(--surface); }
+  .project { padding: 15px 16px 4px; }
+  .project + .project { border-block-start: 1px solid var(--edge); }
+  .project-title { margin: 0; font-size: .95rem; font-weight: 650; line-height: 1.35; }
+  .project-summary { margin-top: 4px; color: var(--muted); font-size: .79rem; line-height: 1.55; }
+  .project-highlights {
+    display: grid;
+    gap: 4px;
+    margin-block: 9px 1px;
+    padding-inline-start: 1.15em;
+    font-size: .83rem;
+    line-height: 1.55;
+  }
+
+  .project-highlights li::marker { color: var(--accent); }
+
+  @media (max-width: 540px) {
+    .project { padding-inline: 12px; }
+  }
+</style>

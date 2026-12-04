@@ -1,93 +1,65 @@
 ---
-import LanguageNote from './LanguageNote.astro';
 import { copy, type Locale } from '../i18n';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const t = copy[locale];
 ---
 
 <header class="top">
-  <nav aria-label={t.navigation}>
-    <a href="#work">{t.work}</a>
-    <a href="#notes">{t.notes}</a>
-    <details class="more">
-      <summary>{t.more}<span class="chevron" aria-hidden="true"></span></summary>
-      <div class="more-menu">
-        <a href="#log">{t.log}</a>
-        <a href="#about">{t.about}</a>
-        <a href="https://jestsee.com/" target="_blank" rel="noopener">{t.reference}</a>
-      </div>
-    </details>
+  <nav aria-label={copy[locale].navigation}>
+    <a href="#work" lang="en">Experience</a>
+    <a href="#outsourcing" lang="en">Outsourcing</a>
+    <a href="#skills" lang="en">Skill</a>
+    <a href="#notes" lang="en">Others</a>
   </nav>
-  <div class="language-picker"><LanguageNote locale={locale} /></div>
 </header>
-
-<script>
-  const more = document.querySelector<HTMLDetailsElement>('.more');
-
-  if (more) {
-    document.addEventListener('click', ({ target }) => {
-      if (target instanceof Element && (!more.contains(target) || target.closest('.more-menu a'))) {
-        more.open = false;
-      }
-    });
-
-    document.addEventListener('keydown', ({ key }) => {
-      if (key === 'Escape' && more.open) {
-        more.open = false;
-        more.querySelector('summary')?.focus();
-      }
-    });
-  }
-</script>
 
 <style>
   .top {
-    position: relative;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--header-layer);
     display: grid;
-    min-height: 87px;
+    min-height: var(--header-height);
+    place-items: center;
+  }
+
+  .top::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: var(--header-fade);
+    background: linear-gradient(
+      to bottom,
+      var(--bg) 12%,
+      color-mix(in srgb, var(--bg) 93%, transparent) 30%,
+      color-mix(in srgb, var(--bg) 66%, transparent) 54%,
+      color-mix(in srgb, var(--bg) 25%, transparent) 78%,
+      transparent
+    );
+    content: "";
+    pointer-events: none;
+  }
+
+  nav {
+    display: flex;
+    width: min(var(--column), calc(100% - 36px));
+    justify-content: flex-end;
     align-items: center;
-    justify-items: center;
+    gap: clamp(10px, 2.6vw, 24px);
+    color: var(--muted);
+    font-size: .82rem;
+    white-space: nowrap;
   }
 
-  .language-picker {
-    position: absolute;
-    inset-inline-end: max(18px, calc((100% - var(--column)) / 2));
-    z-index: 1;
-  }
-
-  .top nav { display: flex; gap: clamp(24px, 8vw, 42px); align-items: center; font-size: .9rem; color: var(--muted); }
-  .top nav > a, .more > summary { display: flex; min-height: 36px; align-items: center; }
-  .top nav a:hover, .more > summary:hover { color: var(--text); }
-
-  .more { position: relative; }
-  .more > summary { gap: 7px; cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  .chevron { width: 5px; height: 5px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-1px) rotate(45deg); }
-
-  .more-menu {
-    position: absolute;
-    z-index: 2;
-    inset: calc(100% + 4px) auto auto 50%;
-    min-width: 154px;
-    transform: translateX(-50%);
-    padding: 5px;
-    border: 1px solid #3c343a;
-    border-radius: 12px;
-    background: #211c20;
-    box-shadow: 0 8px 28px #0005;
-  }
-
-  .more-menu a { display: flex; min-height: 36px; align-items: center; padding: 5px 9px; border-radius: 7px; white-space: nowrap; }
-  .more-menu a:hover { background: #332a30; }
+  a { display: flex; min-height: 36px; padding-inline: 2px; align-items: center; }
+  a:hover, a:focus-visible { color: var(--text); }
 
   @media (max-width: 540px) {
-    .top { min-height: 70px; justify-items: start; padding-inline: 18px; }
-    .top nav { gap: 13px; font-size: .8rem; }
+    nav { font-size: .75rem; }
   }
 
   @media (pointer: coarse) {
-    .top nav > a, .more > summary, .more-menu a { min-height: 44px; }
+    a { min-width: 44px; min-height: 44px; justify-content: center; }
   }
 </style>

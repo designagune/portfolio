@@ -1,4 +1,6 @@
 ---
+import CareerProjects from './CareerProjects.astro';
+import { outsourcing } from '../content/outsourcing';
 import { copy, type Locale } from '../i18n';
 
 interface Props { locale: Locale }
@@ -6,13 +8,16 @@ const { locale } = Astro.props;
 const t = copy[locale];
 ---
 
-<section class="entries" id="work" aria-labelledby="work-title">
-  <h2 id="work-title">{t.selected}</h2>
-  <ul class="entry-list">
-    <li><a href="#panes"><span class="entry-title">Panes</span><span class="entry-description">{t.panes[0]}</span><span class="entry-tag">{t.panes[1]}</span></a></li>
-    <li><a href="#night-signals"><span class="entry-title">Night Signals</span><span class="entry-description">{t.signals[0]}</span><span class="entry-tag">{t.signals[1]}</span></a></li>
-  </ul>
+<section class="entries" id="outsourcing" aria-labelledby="outsourcing-title">
+  <h2 id="outsourcing-title" lang="en">Outsourcing</h2>
+  <CareerProjects locale={locale} projects={outsourcing} headingLevel={3} />
 </section>
+
+<section class="entries" id="skills" aria-labelledby="skills-title">
+  <h2 id="skills-title" lang="en">Skill</h2>
+  <p class="entry-copy" lang="en">JavaScript · TypeScript · React · Vue.js · Canvas</p>
+</section>
+
 <section class="entries" id="notes" aria-labelledby="notes-title">
   <h2 id="notes-title">{t.notes}</h2>
   <details class="note-entry" id="panes">
@@ -47,22 +52,13 @@ const t = copy[locale];
 
 <style>
   .entries { margin-top: 57px; }
-  .entries h2 { margin-bottom: 12px; color: #ded3d1; font-size: 1.08rem; font-weight: 550; letter-spacing: -.02em; }
-  .entry-list { padding: 0; list-style: none; }
-  .entry-list a { display: grid; min-height: 43px; grid-template-columns: auto 1fr auto; align-items: baseline; align-content: center; gap: .55rem; padding-block: 8px; border-bottom: 1px solid #262226; }
-  .entry-title, .note-entry summary { font-size: .9rem; }
-  .entry-description, .entry-tag, .note-entry p { color: var(--muted); font-size: .82rem; }
-  .entry-list a:hover .entry-title { text-decoration: underline; text-underline-offset: 4px; }
+  .entries h2 { margin-bottom: 12px; color: var(--text); font-size: 1.08rem; font-weight: 550; letter-spacing: -.02em; }
+  .note-entry summary { font-size: .9rem; }
+  .entry-copy, .note-entry p { color: var(--muted); font-size: .82rem; }
 
-  .note-entry { border-bottom: 1px solid #262226; }
+  .note-entry { border-bottom: 1px solid var(--edge); }
   .note-entry summary { min-height: 43px; align-content: center; cursor: pointer; }
   .note-entry p { max-width: 48ch; padding: 0 0 12px 14px; line-height: 1.55; }
-
-  @media (max-width: 540px) {
-    .entry-list a { grid-template-columns: minmax(0, 1fr) auto; }
-    .entry-description { grid-row: 2; }
-    .entry-tag { grid-column: 2; grid-row: 1; }
-  }
 
   @media (pointer: coarse) {
     .note-entry summary { min-height: 44px; }

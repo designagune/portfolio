@@ -3,7 +3,6 @@ const tabsTrigger = tabsTile.querySelector<HTMLButtonElement>('.tabs-trigger')!;
 const browserTabs = tabsTile.querySelectorAll<HTMLButtonElement>('.browser-tab');
 const tabsAddressHost = tabsTile.querySelector<HTMLElement>('.tabs-address-host')!;
 const tabsAddressPath = tabsTile.querySelector<HTMLElement>('.tabs-address-path')!;
-let tabsPinned = false;
 
 function selectBrowserTab(selected: HTMLButtonElement) {
   for (const tab of browserTabs) {
@@ -26,36 +25,20 @@ function showTabs(expanded: boolean) {
   tabsTrigger.setAttribute('aria-expanded', String(expanded));
 }
 
-function closeTabs() {
-  tabsPinned = false;
-  showTabs(false);
-}
-
-tabsTile.addEventListener('pointerenter', event => {
-  if (event.pointerType === 'mouse') showTabs(true);
-});
-tabsTile.addEventListener('pointerleave', event => {
-  if (event.pointerType === 'mouse' && !tabsPinned) showTabs(false);
-});
-tabsTrigger.addEventListener('click', event => {
-  if (tabsPinned || (event.detail === 0 && tabsTile.hasAttribute('data-expanded'))) {
-    closeTabs();
-    return;
-  }
-  tabsPinned = true;
-  showTabs(true);
+tabsTrigger.addEventListener('click', () => {
+  showTabs(!tabsTile.hasAttribute('data-expanded'));
 });
 for (const tab of browserTabs) {
   tab.addEventListener('click', () => selectBrowserTab(tab));
 }
 tabsTile.addEventListener('focusout', event => {
-  if (!(event.relatedTarget instanceof Node && tabsTile.contains(event.relatedTarget)) && !tabsTile.matches(':hover')) closeTabs();
+  if (event.relatedTarget instanceof Node && !tabsTile.contains(event.relatedTarget)) showTabs(false);
 });
 document.addEventListener('pointerdown', event => {
-  if (event.target instanceof Node && !tabsTile.contains(event.target)) closeTabs();
+  if (event.target instanceof Node && !tabsTile.contains(event.target)) showTabs(false);
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !tabsTile.hasAttribute('data-expanded')) return;
   if (tabsTile.contains(document.activeElement)) tabsTrigger.focus();
-  closeTabs();
+  showTabs(false);
 });
